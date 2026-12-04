@@ -36,6 +36,7 @@ struct BrowserPane: View {
 /// The pane's content once its session is resolved.
 private struct BrowserPaneContent: View {
     @EnvironmentObject private var store: DocumentStore
+    @EnvironmentObject private var options: ViewOptions
     let browser: BrowserTab
     @ObservedObject var session: BrowserSession
     /// The address field owns its text while focused so a page redirect or a
@@ -47,7 +48,7 @@ private struct BrowserPaneContent: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            Divider()
+            ThemedDivider()
             ZStack {
                 BrowserHostingView(session: session)
                 if let loadError = session.loadError {
@@ -56,6 +57,7 @@ private struct BrowserPaneContent: View {
             }
         }
         .frame(minWidth: 380, idealWidth: 720, minHeight: 300)
+        .themedChrome()
         .onAppear { addressText = session.url.absoluteString }
         .onChange(of: session.url) { _, url in
             if !isAddressFocused { addressText = url.absoluteString }
@@ -178,6 +180,7 @@ private struct BrowserPaneContent: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
+        .background(ThemeChrome.barSurface(options.currentTheme))
         .background(.bar)
     }
 }

@@ -29,18 +29,21 @@ struct FileBrowserPane: View {
 /// The pane's content once its session is resolved.
 private struct FileBrowserPaneContent: View {
     @EnvironmentObject private var store: DocumentStore
+    @EnvironmentObject private var options: ViewOptions
     let browser: FileBrowserTab
     @ObservedObject var session: FileBrowserSession
 
     var body: some View {
         VStack(spacing: 0) {
             header
-            Divider()
+            ThemedDivider()
             controls
-            Divider()
+            ThemedDivider()
             listing
         }
         .frame(minWidth: 380, idealWidth: 720, minHeight: 300)
+        .themedChrome()
+        .background(ThemeChrome.surface(options.currentTheme))
         .onChange(of: session.errorMessage) { _, message in
             guard let message else { return }
             // The failure state replaces the listing without moving focus,
@@ -120,6 +123,7 @@ private struct FileBrowserPaneContent: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
+        .background(ThemeChrome.barSurface(options.currentTheme))
         .background(.bar)
     }
 
@@ -180,6 +184,9 @@ private struct FileBrowserPaneContent: View {
                 }
             }
             .listStyle(.inset)
+            // A themed pane shows the theme background behind the rows
+            // instead of the stock list fill.
+            .scrollContentBackground(options.currentTheme == nil ? .visible : .hidden)
 
             if let message = session.errorMessage {
                 stateView(
@@ -240,6 +247,7 @@ private struct FileBrowserPaneContent: View {
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(ThemeChrome.surface(options.currentTheme))
         .background(.background)
     }
 }

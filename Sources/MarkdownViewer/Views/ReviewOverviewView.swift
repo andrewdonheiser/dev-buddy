@@ -6,6 +6,7 @@ import SwiftUI
 struct ReviewOverviewView: View {
     @EnvironmentObject private var workUnits: WorkUnitStore
     @EnvironmentObject private var store: DocumentStore
+    @EnvironmentObject private var options: ViewOptions
     let unit: WorkUnit
 
     @State private var isDeleteConfirmPresented = false
@@ -16,11 +17,11 @@ struct ReviewOverviewView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            Divider()
+            ThemedDivider()
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     factRows
-                    Divider()
+                    ThemedDivider()
                     actions
                     if let deleteError {
                         Text(deleteError)
@@ -33,6 +34,8 @@ struct ReviewOverviewView: View {
             }
         }
         .frame(minWidth: 380, idealWidth: 720, minHeight: 300)
+        .themedChrome()
+        .background(ThemeChrome.surface(options.currentTheme))
         .confirmationDialog(confirmationTitle,
                             isPresented: $isDeleteConfirmPresented,
                             titleVisibility: .visible) {
@@ -60,6 +63,7 @@ struct ReviewOverviewView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
+        .background(ThemeChrome.barSurface(options.currentTheme))
         .background(.bar)
     }
 
@@ -264,7 +268,7 @@ struct ReviewOverviewView: View {
                 store.deselectChat()
             }
             if isEmptyGroup {
-                store.unnestDocuments(inWorkUnit: unit.id)
+                store.unnestDocuments(inWorkUnit: unit.id, to: unit.parentID)
                 return
             }
             for terminal in store.terminals where terminal.workUnitID == unit.id {

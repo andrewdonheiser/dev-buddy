@@ -1,15 +1,19 @@
 import AppKit
+import MarkdownViewerKit
 import SwiftUI
 
 /// The editable source side of a document tab. It is deliberately plain text:
 /// the app owns rendering and saving, while the text view supplies native
 /// selection, undo and keyboard navigation.
 struct DocumentSourceEditor: View {
+    @EnvironmentObject private var options: ViewOptions
     let document: OpenDocument
     let onEdit: (String) -> Void
 
     var body: some View {
-        SourceTextView(text: document.markdown, onEdit: onEdit)
+        SourceTextView(text: document.markdown,
+                       theme: options.currentTheme,
+                       onEdit: onEdit)
             .accessibilityLabel("Source for \(document.fileName)")
     }
 }
@@ -21,6 +25,7 @@ struct DocumentSourceEditor: View {
 /// screen, so store updates never move the cursor.
 private struct SourceTextView: NSViewRepresentable {
     let text: String
+    let theme: ColorTheme?
     let onEdit: (String) -> Void
 
     func makeNSView(context: Context) -> NSScrollView {
@@ -41,6 +46,7 @@ private struct SourceTextView: NSViewRepresentable {
         textView.autoresizingMask = [.width]
         textView.string = text
         textView.delegate = context.coordinator
+        applyTheme(to: textView)
 
         let scrollView = NSScrollView()
         scrollView.documentView = textView
@@ -55,6 +61,7 @@ private struct SourceTextView: NSViewRepresentable {
         guard let textView = scrollView.documentView as? NSTextView else { return }
         textView.delegate = context.coordinator
         context.coordinator.onEdit = onEdit
+        applyTheme(to: textView)
         guard textView.string != text else { return }
         // An external change (reload, revert): keep the cursor where it was,
         // clamped into the new text.
@@ -62,6 +69,25 @@ private struct SourceTextView: NSViewRepresentable {
                            (text as NSString).length)
         textView.string = text
         textView.selectedRange = NSRange(location: location, length: 0)
+    }
+
+    /// Paints the text view in the theme's palette — the reading pane's
+    /// background, foreground and accent — so the source side matches the
+    /// rendered side. No theme leaves the system text colors.
+    private func applyTheme(to textView: NSTextView) {
+        if let theme {
+            textView.backgroundColor = NSColor(HexColor.color(theme.background))
+            textView.textColor = NSColor(HexColor.color(theme.foreground))
+            textView.insertionPointColor = NSColor(HexColor.color(theme.accent))
+            textView.selectedTextAttributes = [
+                .backgroundColor: NSColor(HexColor.color(theme.accent)).withAlphaComponent(0.35)
+            ]
+        } else {
+            textView.backgroundColor = .textBackgroundColor
+            textView.textColor = .textColor
+            textView.insertionPointColor = .labelColor
+            textView.selectedTextAttributes = [.backgroundColor: NSColor.selectedTextBackgroundColor]
+        }
     }
 
     func makeCoordinator() -> Coordinator {

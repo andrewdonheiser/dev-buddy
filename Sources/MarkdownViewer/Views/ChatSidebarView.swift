@@ -13,6 +13,7 @@ struct ChatSidebarView: View {
     @EnvironmentObject private var settings: ChatSettings
     @EnvironmentObject private var keys: APIKeyStore
     @EnvironmentObject private var drafts: ChatDraftStore
+    @EnvironmentObject private var options: ViewOptions
 
     /// The conversation to show, and the content it may draw on.
     let scope: ChatScope
@@ -56,11 +57,13 @@ struct ChatSidebarView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            Divider()
+            ThemedDivider()
             transcript
-            Divider()
+            ThemedDivider()
             composer
         }
+        .themedChrome()
+        .background(ThemeChrome.surface(options.currentTheme))
         .background(Color(nsColor: .windowBackgroundColor))
     }
 
@@ -70,7 +73,7 @@ struct ChatSidebarView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Image(systemName: "bubble.left.and.text.bubble.right")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(ThemeChrome.accent(options.currentTheme) ?? .secondary)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Discuss")
                         .font(.headline)
@@ -121,6 +124,7 @@ struct ChatSidebarView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
+        .background(ThemeChrome.barSurface(options.currentTheme))
         .background(.bar)
     }
 
@@ -169,6 +173,7 @@ struct ChatSidebarView: View {
                 .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .background(ThemeChrome.surface(options.currentTheme))
             .background(Color(nsColor: .textBackgroundColor))
             .onChange(of: conversation.messages.count) { scrollToBottom(proxy) }
             .onChange(of: conversation.streamingText) { scrollToBottom(proxy) }
@@ -229,6 +234,7 @@ struct ChatSidebarView: View {
             }
         }
         .padding(10)
+        .background(ThemeChrome.barSurface(options.currentTheme))
         .background(.bar)
     }
 
@@ -250,11 +256,11 @@ struct ChatSidebarView: View {
         .padding(.vertical, 4)
         .background(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color(nsColor: .controlBackgroundColor))
+                .fill(ThemeChrome.fieldFill(options.currentTheme))
         )
         .overlay(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .strokeBorder(Color(nsColor: .separatorColor))
+                .strokeBorder(ThemeChrome.hairline(options.currentTheme))
         )
     }
 
@@ -268,7 +274,7 @@ struct ChatSidebarView: View {
         } label: {
             Image(systemName: conversation.isStreaming ? "stop.circle.fill" : "arrow.up.circle.fill")
                 .font(.system(size: 24))
-                .foregroundStyle(canSend ? Color.accentColor : Color.secondary)
+                .foregroundStyle(canSend ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
         }
         .buttonStyle(.plain)
         .disabled(!canSend && !conversation.isStreaming)

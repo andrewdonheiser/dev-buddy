@@ -600,3 +600,80 @@
   New button; Clone Repository… from there nests the new work unit inside the
   group, and New Empty Group… nests a group inside it.
 
+# Whole-UI Color Theme
+
+- [x] A selected theme now paints the whole UI with its coordinated palette
+      instead of translucent washes over grey system chrome:
+      `ThemeChrome` derives opaque surfaces (theme background for panels,
+      theme surface for bars and field fills, theme border for dividers) and
+      a chrome text color (theme foreground) alongside the existing accent
+- [x] `.themedChrome()` applies the theme's text color across a chrome
+      container, so labels and derived secondary/tertiary styles follow the
+      palette; grey `Color.secondary` icon fallbacks switched to the
+      hierarchical `.secondary` style so they derive too
+- [x] Applied to every chrome surface: sidebar (list material hidden while
+      themed), chat panel (header, transcript, composer), document header and
+      empty state, review overview, file browser (list fill hidden while
+      themed), terminal and browser header bars
+- [x] The source editor's `NSTextView` paints its background, text, insertion
+      point and selection in theme colors; the window's color scheme follows
+      the theme's lightness so native controls (menus, pickers, fields,
+      scrollbars) harmonize
+- [x] Sheets reset the foreground style — they render on stock backgrounds
+- [x] The picker's no-theme entry is labeled "Default (No Color)" and remains
+      the stock, grey-free-of-theme default
+- [x] `ThemeChromeTests` updated for the opaque palette (surface, bar surface,
+      hairline, accent, text, field fill; new tests for text and field fill)
+
+## Verify
+
+- `swift build` — passes (the pre-existing `DocumentStore.swift:131`
+  main-actor warning remains).
+- `swift test` — 242 tests in 26 suites pass (plus 62 kit and 27 chat).
+- Manual: pick a dark theme (e.g. Miami Vice) and a light one (e.g. Sky
+  Blue) — sidebar, chat panel, headers, detail panes and the source editor
+  all take the theme's colors with no grey chrome left; "Default (No
+  Color)" restores the stock system look, and sheets stay readable in both.
+
+# Muted Theme Catalog
+
+- [x] Replaced the dark, saturated neon/candy catalog with 10 muted,
+      low-saturation palettes: 8 soft light tints (Sand, Sage, Mist,
+      Rosewater, Lilac, Clay, Sea Glass, Oat) and 2 gentle dark themes for
+      night work (Dusk, Espresso) — light themes first in the menu
+- [x] Each palette keeps the coordinated six-color structure (background,
+      foreground, muted foreground, surface, border, accent) so the whole-UI
+      theming picks up soft, matching colors
+- [x] A persisted theme index outside the new catalog falls back to
+      "Default (No Color)" (`ViewOptions.loadThemeIndex` already drops it)
+- [x] Catalog tests updated for the new size, ids and palettes
+
+## Verify
+
+- `swift build` — passes (the pre-existing `DocumentStore.swift:131`
+  main-actor warning remains).
+- `swift test` — 242 tests in 26 suites pass (plus 62 kit and 27 chat).
+- Manual: the theme menu lists the light muted themes first; picking one
+  gives the whole UI a soft tinted look, and Dusk/Espresso give a muted
+  dark alternative. A previously selected out-of-range theme (e.g. the old
+  index 21) starts the app back at Default (No Color).
+
+# Theme Selection Consolidates Into the View Options Menu
+
+- [x] Theme selection moves out of the corner cycle button and into the
+      View Options menu's Color Theme picker (with swatches), and
+      `ThemeCycleButton` is removed; `ViewOptions` drops the
+      `nextTheme`/`cycleTheme` cycling API that only served it
+- [x] This supersedes the theme-cycle approach that landed through the
+      workspace-flows line: picking a named theme from the menu is
+      discoverable where cycling was not, and the picker's
+      "Default (No Color)" entry makes the stock look a first-class
+      choice
+- [x] Run `swift build` / `swift test`
+
+## Verify
+
+- `swift build` — passes.
+- `swift test` — 242 tests in 26 suites pass (plus 62 kit and 27 chat);
+  no behavior change beyond the removed button (the alert-cancel
+  coverage from the workspace-flows line stays green).

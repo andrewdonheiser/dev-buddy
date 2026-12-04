@@ -460,21 +460,27 @@ struct TabSidebarView: View {
             if let id = activeLabelID, let label = labels.label(id: id) {
                 activeFilterBar(label)
             }
-            Divider()
+            ThemedDivider()
             list
             // The bar is a plain element below the list, not a
             // `safeAreaInset` overlay: overlaying it left stale "ghost"
             // copies of the list's last row floating above the bar when the
             // bar's height changed, which no store action could clear.
-            Divider()
+            ThemedDivider()
             bottomBar
         }
+        .themedChrome()
+        .background(ThemeChrome.surface(options.currentTheme))
         .navigationSplitViewColumnWidth(min: 200, ideal: 250, max: 380)
         .sheet(isPresented: $isNewWorkPresented) {
             NewWorkView(initialMode: newWorkMode, parent: newWorkParent)
+                // Sheets render on stock system backgrounds, so they must not
+                // inherit the chrome's themed text color.
+                .foregroundStyle(.primary)
         }
         .sheet(isPresented: $isNewGroupPresented) {
             NewGroupView(parent: newGroupParent)
+                .foregroundStyle(.primary)
         }
     }
 
@@ -595,6 +601,9 @@ struct TabSidebarView: View {
             }
         }
         .listStyle(.sidebar)
+        // The sidebar material is grey; a themed sidebar shows the theme's
+        // background instead, with the material kept for the stock look.
+        .scrollContentBackground(options.currentTheme == nil ? .visible : .hidden)
     }
 
     /// A work unit row: a disclosure group whose children are the unit's
@@ -712,6 +721,7 @@ struct TabSidebarView: View {
             }
         }
         .padding(10)
+        .background(ThemeChrome.barSurface(options.currentTheme))
         .background(.bar)
     }
 
@@ -1098,7 +1108,7 @@ private struct WorkUnitRowLabel: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: iconName)
-                .foregroundStyle(unit.colorHex.map(HexColor.color) ?? Color.secondary)
+                .foregroundStyle(unit.colorHex.map { AnyShapeStyle(HexColor.color($0)) } ?? AnyShapeStyle(.secondary))
             VStack(alignment: .leading, spacing: 2) {
                 EditableSidebarTitle(
                     renaming: renaming,
@@ -1224,7 +1234,7 @@ private struct SidebarRow: View {
     private func terminalRow(_ terminal: TerminalTab) -> some View {
         HStack(spacing: 8) {
             Image(systemName: "terminal")
-                .foregroundStyle(displayColor.map(HexColor.color) ?? Color.secondary)
+                .foregroundStyle(displayColor.map { AnyShapeStyle(HexColor.color($0)) } ?? AnyShapeStyle(.secondary))
             VStack(alignment: .leading, spacing: 2) {
                 EditableSidebarTitle(
                     renaming: renaming,
@@ -1270,7 +1280,7 @@ private struct SidebarRow: View {
     private func browserRow(_ browser: BrowserTab) -> some View {
         HStack(spacing: 8) {
             Image(systemName: "safari")
-                .foregroundStyle(displayColor.map(HexColor.color) ?? Color.secondary)
+                .foregroundStyle(displayColor.map { AnyShapeStyle(HexColor.color($0)) } ?? AnyShapeStyle(.secondary))
             VStack(alignment: .leading, spacing: 2) {
                 EditableSidebarTitle(
                     renaming: renaming,
@@ -1317,7 +1327,7 @@ private struct SidebarRow: View {
     private func fileBrowserRow(_ browser: FileBrowserTab) -> some View {
         HStack(spacing: 8) {
             Image(systemName: "folder")
-                .foregroundStyle(displayColor.map(HexColor.color) ?? Color.secondary)
+                .foregroundStyle(displayColor.map { AnyShapeStyle(HexColor.color($0)) } ?? AnyShapeStyle(.secondary))
             VStack(alignment: .leading, spacing: 2) {
                 EditableSidebarTitle(
                     renaming: renaming,
@@ -1356,7 +1366,7 @@ private struct SidebarRow: View {
         let documentCount = store.documents(inWorkUnit: unit.id).count
         return HStack(spacing: 8) {
             Image(systemName: "bubble.left.and.text.bubble.right")
-                .foregroundStyle(displayColor.map(HexColor.color) ?? Color.secondary)
+                .foregroundStyle(displayColor.map { AnyShapeStyle(HexColor.color($0)) } ?? AnyShapeStyle(.secondary))
             VStack(alignment: .leading, spacing: 2) {
                 Text("Discuss")
                     .lineLimit(1)
@@ -1389,7 +1399,7 @@ private struct SidebarRow: View {
     private var tabRow: some View {
         HStack(spacing: 8) {
             Image(systemName: item.document != nil ? "doc.text" : "doc.text.magnifyingglass")
-                .foregroundStyle(displayColor.map(HexColor.color) ?? Color.secondary)
+                .foregroundStyle(displayColor.map { AnyShapeStyle(HexColor.color($0)) } ?? AnyShapeStyle(.secondary))
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
                     if item.canRename {

@@ -36,6 +36,7 @@ struct TerminalPane: View {
 /// The pane's content once its session is resolved.
 private struct TerminalPaneContent: View {
     @EnvironmentObject private var store: DocumentStore
+    @EnvironmentObject private var options: ViewOptions
     let terminal: TerminalTab
     @ObservedObject var session: TerminalSession
     /// Lands keyboard focus on the overlay's action button when the shell
@@ -46,7 +47,7 @@ private struct TerminalPaneContent: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            Divider()
+            ThemedDivider()
             TerminalHostingView(session: session)
                 .overlay {
                     if session.hasExited {
@@ -59,6 +60,7 @@ private struct TerminalPaneContent: View {
                 }
         }
         .frame(minWidth: 380, idealWidth: 720, minHeight: 300)
+        .themedChrome()
         .onAppear { focusOverlayIfExited() }
         .onChange(of: session.hasExited) { _, exited in
             if exited { focusOverlayIfExited() }
@@ -106,6 +108,7 @@ private struct TerminalPaneContent: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
+        .background(ThemeChrome.barSurface(options.currentTheme))
         .background(.bar)
     }
 

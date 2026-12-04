@@ -32,6 +32,10 @@ struct MainView: View {
             toolbarContent
         }
         .tint(options.currentTheme.map { HexColor.color($0.accent) })
+        // Native controls (menus, pickers, text fields, scrollbars) follow the
+        // theme's lightness so they harmonize with the painted chrome.
+        .preferredColorScheme(options.currentTheme.map { $0.isDark ? .dark : .light })
+        .animation(.easeInOut(duration: 0.2), value: options.themeIndex)
         .onDrop(of: [.fileURL], isTargeted: nil) { providers in
             store.handleDrop(providers: providers)
         }
@@ -236,7 +240,7 @@ struct MainView: View {
     private func documentColumn(for document: OpenDocument) -> some View {
         VStack(spacing: 0) {
             header(for: document)
-            Divider()
+            ThemedDivider()
             if document.editorMode == .source {
                 DocumentSourceEditor(document: document) { text in
                     store.edit(document.id, text: text)
@@ -253,12 +257,8 @@ struct MainView: View {
             }
         }
         .frame(minWidth: 380, idealWidth: 720, minHeight: 300)
-        .overlay(alignment: .bottomTrailing) {
-            if document.editorMode != .source {
-                ThemeCycleButton()
-                    .padding(20)
-            }
-        }
+        .themedChrome()
+        .background(ThemeChrome.surface(options.currentTheme))
     }
 
     private func header(for document: OpenDocument) -> some View {
@@ -321,12 +321,14 @@ struct MainView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
+        .background(ThemeChrome.barSurface(options.currentTheme))
         .background(.bar)
     }
 }
 
 private struct EmptyStateView: View {
     @EnvironmentObject private var store: DocumentStore
+    @EnvironmentObject private var options: ViewOptions
 
     var body: some View {
         VStack(spacing: 16) {
@@ -349,6 +351,8 @@ private struct EmptyStateView: View {
                 .foregroundStyle(.tertiary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .themedChrome()
+        .background(ThemeChrome.surface(options.currentTheme))
         .background(Color(nsColor: .textBackgroundColor))
     }
 }
